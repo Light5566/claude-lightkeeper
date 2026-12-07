@@ -1,6 +1,6 @@
 name: lightkeeper
 version: "2.11.2"
-description: An Obsidian-compatible map of how your codebase works, kept outside the repo. A primer on the first turn, note pointers on prompts and edits, and a reminder when code moved but the map did not. The same hook scripts the Claude Code plugin runs.
+description: An Obsidian-compatible map of how your codebase works, kept outside the repo. A primer on the first turn, note pointers on prompts and edits, and a reminder when code moved but the map did not. The same hook scripts the Claude Code plugin runs. Built for systems where one change reaches several places.
 author: Light5566
 provides_hooks:
   - pre_llm_call

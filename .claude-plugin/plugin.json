@@ -2,7 +2,7 @@
   "name": "lightkeeper",
   "displayName": "Lightkeeper",
   "version": "2.11.2",
-  "description": "Lightkeeper: an Obsidian-compatible knowledge map of your codebase, kept outside the repo and kept honest by Claude Code hooks: read the map before editing, update it before stopping.",
+  "description": "Lightkeeper: an Obsidian-compatible knowledge map of your codebase, kept outside the repo and kept honest by Claude Code hooks: read the map before editing, update it before stopping. Built for systems where one change reaches several places.",
   "author": {
     "name": "Light5566",
     "url": "https://github.com/Light5566"

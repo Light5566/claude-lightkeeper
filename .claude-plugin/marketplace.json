@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-lightkeeper",
-  "description": "Lightkeeper: a map of how your services connect, which Claude reads before it edits and updates before it stops.",
+  "description": "Lightkeeper: a map of how your services connect, which Claude reads before it edits and updates before it stops. Built for systems where one change reaches several places.",
   "owner": {
     "name": "Light5566",
     "url": "https://github.com/Light5566"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "lightkeeper",
-      "description": "Obsidian-compatible codebase world map, outside the repo, kept honest by hooks: skills, hooks and a CLI.",
+      "description": "Obsidian-compatible codebase world map, outside the repo, kept honest by hooks: skills, hooks and a CLI. For systems where one change reaches several places.",
       "source": "./",
       "category": "productivity"
     }
