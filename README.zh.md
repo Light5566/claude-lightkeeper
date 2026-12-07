@@ -49,6 +49,20 @@ Payment  (module/shipped/full, updated 2026-10-02)
 
 > Knowledge vault not updated. 3 file(s) under app, routes changed in the last 6h, but no note in the vault moved. Affected notes: Payment, Order. Update the note(s): amend 'How it works' / 'Gotchas', bump 'updated:'.
 
+## 实测：地图在哪里划算
+
+同一个问题、同一份代码，Claude Code 分别在有地图和没有地图的情况下各跑两次（Sonnet 5.5，不加载其他插件）：
+
+| 问题 | 有地图时 |
+|---|---|
+| 跨模块的大问题：Gitea 里「合并一个 pull request 会发生什么？」 | **便宜 35%，快 21%**，token 少 27% |
+| 一次搜索就能回答的小问题（Gitea 和 Paperless-ngx 的三个问题） | 贵 14% 到 28% |
+| 地图里没有相关内容 | token 多 4%，不到半美分 |
+
+地图省下的是探索。合并那个问题，没有地图的 agent 一路读了四五个源文件；有地图时它先读流程笔记，再打开一个文件确认，并且明说了。一次搜索就能回答的问题不会变便宜，笔记反而多读一份。
+
+这些都是只读的问题。地图真正的用处，是让 agent 在改代码之前就知道那里的陷阱，这一点不在这些数字里；写笔记本身的开销也不在里面。[方法、全部数字和局限（英文）](docs/benchmark.md)。
+
 ## 和别的工具有什么不同
 
 | | 记的是什么 | 怎么保持最新 |

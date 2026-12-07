@@ -7,6 +7,7 @@ All notable changes to Lightkeeper, formerly claude-vault. The plugin version li
 ### Changed
 - `PRIVACY.md` added: the plugin collects no data, and the four cases where something leaves your machine because you ran or switched it on. The Codex manifest now links it as `privacyPolicyURL`, with the MIT license as `termsOfServiceURL`.
 - CI runs HOL's plugin scanner on pushes to `main`, pull requests and weekly.
+- `docs/benchmark.md` added, with a summary in both READMEs: a first measurement of what the map costs and saves. One broad question cost 35% less with the map; three narrow ones cost 14% to 28% more.
 
 ## 2.11.2 - 2026-11-27
 

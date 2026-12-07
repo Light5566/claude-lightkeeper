@@ -49,6 +49,20 @@ And when it tries to stop without touching the map:
 
 > Knowledge vault not updated. 3 file(s) under app, routes changed in the last 6h, but no note in the vault moved. Affected notes: Payment, Order. Update the note(s): amend 'How it works' / 'Gotchas', bump 'updated:'.
 
+## Measured: where the map pays off
+
+The same question on the same checkout, Claude Code with and without the map (Sonnet 5.5, two runs each, nothing else loaded):
+
+| Question | With the map |
+|---|---|
+| Broad, crosses modules: "what happens when a pull request is merged?" in Gitea | **35% cheaper, 21% faster**, 27% fewer tokens |
+| Narrow, one search answers it (three questions in Gitea and Paperless-ngx) | 14% to 28% more expensive |
+| Nothing in the map about it | 4% more tokens, under half a cent |
+
+The map replaces exploration. On the merge question the plain agent read its way through four or five source files; with the map it read the flow note, opened one file to confirm, and said so. A lookup that one search already answers gets no cheaper, and the note is one more thing to read.
+
+These are read-only questions. What the map is for, the agent knowing a trap before it changes the code, is not in these numbers, and neither is the cost of writing the notes. [Method, every number and the limits](docs/benchmark.md).
+
 ## How this is different
 
 | | What it keeps | How it stays current |
