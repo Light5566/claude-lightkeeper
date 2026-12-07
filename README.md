@@ -51,17 +51,20 @@ And when it tries to stop without touching the map:
 
 ## Measured: where the map pays off
 
-The same question on the same checkout, Claude Code with and without the map (Sonnet 5.5, two runs each, nothing else loaded):
+**When the change has a twin in another file.** We gave Claude Code one change to Mastodon's keyword filters, 30 times with the map and 30 times without (Sonnet 5.5, nothing else loaded). The matching logic lives in two places: the Rails model and the streaming server.
 
-| Question | With the map |
-|---|---|
-| Broad, crosses modules: "what happens when a pull request is merged?" in Gitea | **35% cheaper, 21% faster**, 27% fewer tokens |
-| Narrow, one search answers it (three questions in Gitea and Paperless-ngx) | 14% to 28% more expensive |
-| Nothing in the map about it | 4% more tokens, under half a cent |
+| | Changed both files | Changed one and missed the other |
+|---|---|---|
+| Without the map | 7 of 30 | 23 of 30 |
+| With the map | **30 of 30** | 0 of 30 |
 
-The map replaces exploration. On the merge question the plain agent read its way through four or five source files; with the map it read the flow note, opened one file to confirm, and said so. A lookup that one search already answers gets no cheaper, and the note is one more thing to read.
+Without the map the agent searched inside `app/`, never saw `streaming/index.js`, and did not mention it in its answer. With the map it read the note that names the second copy, then changed both. Those runs cost 16% more.
 
-These are read-only questions. What the map is for, the agent knowing a trap before it changes the code, is not in these numbers, and neither is the cost of writing the notes. [Method, every number and the limits](docs/benchmark.md).
+**When the answer crosses modules.** "What happens when a pull request is merged?" in Gitea cost 35% less with the map and finished 21% faster (two runs each).
+
+**Where it does not pay off.** On three edits where the trap sat right beside the code, the agent avoided it in 9 of 9 runs with or without the map, and the map runs cost 12% to 53% more. Questions that one search answers cost 14% to 28% more.
+
+So the map helps when what matters is not where the agent is looking, and it is extra reading when it is. One model, small samples, and the edit tasks were chosen from traps the maps already name. [Method, every number and the limits](docs/benchmark.md).
 
 ## How this is different
 
