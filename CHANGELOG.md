@@ -2,7 +2,9 @@
 
 All notable changes to Lightkeeper, formerly claude-vault. The plugin version lives in `.claude-plugin/plugin.json`.
 
-## Unreleased
+## 2.11.3 - 2026-12-07
+
+No change to how the plugin runs. Two measurements of what the map changes, who it is for, and a privacy note.
 
 ### Changed
 - `PRIVACY.md` added: the plugin collects no data, and the four cases where something leaves your machine because you ran or switched it on. The Codex manifest now links it as `privacyPolicyURL`, with the MIT license as `termsOfServiceURL`.
