@@ -10,6 +10,8 @@
 
 编程 agent 每开一个会话都要重新认识你的代码库；长会话的上下文一被压缩，它读过的内容也跟着丢了。Lightkeeper 把 agent 应该知道的东西写下来，再用 hook 在它打开文件的那一刻，把对应的笔记送到它面前。
 
+**它是为「改一处会牵动好几处」的系统做的：** 好几个服务，前端和后端各写了一遍的同一条规则，另一个进程里自己留着的一份逻辑。让 Claude Code 在 Mastodon 里改一条这样的规则：没有地图，30 次里有 23 次只改了一个文件，漏了另一份；有地图，30 次一次都没漏。如果你的项目很小，或者改动只在一个文件里，agent 自己读代码就够了，地图只是多读一份。[实测数字](#实测地图在哪里划算)。
+
 ```
 /plugin marketplace add Light5566/claude-lightkeeper
 /plugin install lightkeeper@claude-lightkeeper

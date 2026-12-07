@@ -8,6 +8,7 @@ All notable changes to Lightkeeper, formerly claude-vault. The plugin version li
 - `PRIVACY.md` added: the plugin collects no data, and the four cases where something leaves your machine because you ran or switched it on. The Codex manifest now links it as `privacyPolicyURL`, with the MIT license as `termsOfServiceURL`.
 - CI runs HOL's plugin scanner on pushes to `main`, pull requests and weekly.
 - `docs/benchmark.md` added, with a summary in both READMEs: two measurements of what the map changes. On an edit whose logic lives in two files (Mastodon), the agent missed the second file in 23 of 30 runs without the map and in none of 30 with it; on three edits with the trap beside the code there was no difference. One broad question cost 35% less with the map; three narrow ones cost 14% to 28% more.
+- Both READMEs now say who the map is for: systems where one change reaches several places. In a small project, or a change that stays inside one file, it is extra reading.
 
 ## 2.11.2 - 2026-11-27
 

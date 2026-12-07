@@ -10,6 +10,8 @@
 
 A coding agent rediscovers your codebase every session, and a long session loses what it read when its context is compacted. Lightkeeper writes down what the agent should know, and hooks put the right note in front of it at the moment it opens the file.
 
+**It is built for systems where one change reaches several places:** several services, a frontend and a backend that repeat the same rule, a second process with its own copy of the logic. Asked to change one such rule in Mastodon, Claude Code changed one file and missed its twin in 23 of 30 runs without the map, and in none of 30 with it. If your project is small, or a change stays inside one file, the agent finds what it needs by reading, and the map is extra reading. [The measurements](#measured-where-the-map-pays-off).
+
 ```
 /plugin marketplace add Light5566/claude-lightkeeper
 /plugin install lightkeeper@claude-lightkeeper
