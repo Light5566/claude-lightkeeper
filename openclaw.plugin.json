@@ -1,0 +1,14 @@
+{
+  "id": "lightkeeper",
+  "name": "Lightkeeper",
+  "version": "2.12.0",
+  "description": "An Obsidian-compatible map of how your codebase works, kept outside the repo: the agent reads the note that owns a file when it opens it, and is reminded when code moved but the map did not. Built for systems where one change reaches several places.",
+  "categories": ["developer-tools"],
+  "activation": { "onStartup": true },
+  "skills": ["./skills", "./openclaw"],
+  "contracts": {
+    "agentToolResultMiddleware": ["openclaw"],
+    "conversationAccess": ["read"]
+  },
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }
+}

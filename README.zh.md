@@ -2,7 +2,7 @@
 
 [![Listed on ClaudePluginHub](https://www.claudepluginhub.com/badge/light5566-lightkeeper)](https://www.claudepluginhub.com/plugins/light5566-lightkeeper?ref=badge)
 
-**一张代码库的知识地图：你的编程 agent 改代码前先读它，结束前必须更新它。** 支持 Claude Code、Hermes Agent 和 Codex。
+**一张代码库的知识地图：你的编程 agent 改代码前先读它，结束前必须更新它。** 支持 Claude Code、Hermes Agent、Codex 和 OpenClaw。
 
 [English](README.md) · [中文](README.zh.md) · [在线画廊](https://light5566.github.io/claude-lightkeeper/)（Excalidraw、Mastodon、Gitea、Paperless-ngx 和 BookStack 的交互式代码地图）· [更新日志](CHANGELOG.md)
 
@@ -18,9 +18,9 @@
 /lightkeeper:init
 ```
 
-在 Claude Code 里三行，第三行在你的项目里运行。它为你所在的仓库建一张地图，然后提议根据代码写出第一批笔记。不会往你的仓库里写任何东西：地图放在 `~/vaults/<名字>`。用 [Hermes Agent 或 Codex](docs/agents.zh.md)？安装命令在那里。
+在 Claude Code 里三行，第三行在你的项目里运行。它为你所在的仓库建一张地图，然后提议根据代码写出第一批笔记。不会往你的仓库里写任何东西：地图放在 `~/vaults/<名字>`。用 [Hermes Agent、Codex 或 OpenClaw](docs/agents.zh.md)？安装命令在那里。
 
-Lightkeeper 是一个 Claude Code 插件，也能作为 Hermes Agent 和 Codex 插件运行。它把"系统是怎么运作的"（模块、流程、集成、平台陷阱、决策、版本，以及它自己用法特殊的词）维护成一份 Obsidian 兼容的 Markdown 地图，放在代码仓库**之外**，并通过 agent 的 hook 让这张地图始终保持真实：
+Lightkeeper 是一个 Claude Code 插件，也能作为 Hermes Agent、Codex 和 OpenClaw 插件运行。它把"系统是怎么运作的"（模块、流程、集成、平台陷阱、决策、版本，以及它自己用法特殊的词）维护成一份 Obsidian 兼容的 Markdown 地图，放在代码仓库**之外**，并通过 agent 的 hook 让这张地图始终保持真实：
 
 - **会话引导**：告诉 agent 地图在哪、怎么查；
 - **提示词匹配**：你刚问的问题涉及哪些笔记，立刻列出来；
@@ -186,6 +186,7 @@ vault init --forget             这里不再使用某个 vault；文件夹保留
 | Claude Code（CLI、桌面端、IDE 扩展） | hook、skill、命令和 CLI |
 | Hermes Agent | hook、skill、流程和 CLI，通过仓库根目录的适配层；见 [docs/agents.zh.md](docs/agents.zh.md) |
 | Codex | hook、skill 和 CLI，通过 `codex/` 里的适配层；见 [docs/agents.zh.md](docs/agents.zh.md) |
+| OpenClaw | hook、skill、流程和 CLI，通过 `openclaw/` 里的适配层；见 [docs/agents.zh.md](docs/agents.zh.md) |
 | 其他 agent（Cursor、Gemini CLI 等） | `vault` CLI、SKILL.md 文件，以及 `vault export --agents-md` 打印的、给它们的 AGENTS.md 用的一段说明 |
 | macOS、Linux | 已测试 |
 | Windows | 未测试；hook 直接调用 Python，WSL 或 Git Bash 应该可以 |
@@ -196,7 +197,7 @@ vault init --forget             这里不再使用某个 vault；文件夹保留
 ## 更多
 
 - **[配置、团队协作、让地图保持诚实](docs/guide.zh.md)：** `vault.json`、和同事共用一个 vault、PR 评论机器人、分支上的笔记，以及指出哪些笔记已经过时的检查。
-- **[Hermes Agent 和 Codex](docs/agents.zh.md)：** 安装命令，以及每个里面具体接了什么。
+- **[Hermes Agent、Codex 和 OpenClaw](docs/agents.zh.md)：** 安装命令，以及每个里面具体接了什么。
 
 ## 刻意不做的事
 

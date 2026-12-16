@@ -1,4 +1,4 @@
-# Lightkeeper on Hermes Agent and Codex
+# Lightkeeper on Hermes Agent, Codex and OpenClaw
 
 [Back to the README](../README.md)
 
@@ -52,3 +52,32 @@ python3 ~/.codex/plugins/cache/claude-lightkeeper/lightkeeper/<version>/bin/vaul
 | Skills | `knowledge-vault`, `vault-sync` and `vault-tidy`. The five slash commands are Claude Code's; in Codex, use the `vault` CLI |
 
 The first time the Codex TUI starts after the install, it asks you to review the plugin's hooks: trust all four. A hook switched off there stays off until you switch it back on in `/hooks`. Tested with a real model on Codex CLI 0.166.0-alpha.6 in `codex exec` mode, covering the session primer, prompt hints with a glossary term, the file pointer on `apply_patch`, and both Stop paths: quiet once the note is updated; otherwise the reminder goes back to the agent, which updates the note or says why not, and the next Stop stays quiet. Not yet verified: interactive TUI sessions and turns after a context compaction. For development, `bash check.sh` drives the adapter with fake payloads.
+
+## OpenClaw
+
+The repo is also an [OpenClaw](https://github.com/openclaw/openclaw) plugin (`openclaw.plugin.json`, `package.json`, `openclaw/`). OpenClaw installs it straight from git:
+
+```
+openclaw plugins install git:github.com/Light5566/claude-lightkeeper
+```
+
+It asks two questions: whether you trust a source outside ClawHub, and whether the plugin may have what it lists, conversation access among it. Say yes to both. OpenClaw lets a plugin write to the prompt only together with that access, and Lightkeeper uses it to compare your message with note names, on your machine. In a script, `--force --accept-capabilities` answers both. A running Gateway picks the plugin up at once.
+
+OpenClaw updates its plugins every time the Gateway starts, so this line follows the repo's `main` branch. To stay on one version, add its tag: `git:github.com/Light5566/claude-lightkeeper@v2.12.0`.
+
+Then type `/lightkeeper init` in a chat and name the repo you mean. The other procedures work the same way: `/lightkeeper seed`, `/lightkeeper tidy`, `/lightkeeper trace` and `/lightkeeper release`. A vault you already made with Claude Code on the same machine is found without any setup.
+
+| Behaviour | In OpenClaw |
+|---|---|
+| Session primer | in the system prompt, the same text with every message, so a compaction can't remove it |
+| Prompt hints | before the message that triggered them |
+| File pointer | with the result of `read`, `write`, `edit` and `apply_patch`, the first time a note comes up. In Code Mode, where the model works through a script, it comes with the script's result |
+| Stop reminder | with your next message, not before the agent stops: OpenClaw ignores a plugin that asks for another pass once the agent has changed a file. A one-shot run (`openclaw agent exec`) has no next message, so it gets no reminder |
+| After a compaction | a short reminder with your next message, naming the notes the session was using |
+| Skills | `knowledge-vault`, `vault-sync`, `vault-tidy`, and `lightkeeper` for the five procedures |
+
+An OpenClaw agent often works in a folder of its own, not in your repo. The map is still found, from the file the agent touches: the first file in a covered repo brings the primer with it, and later messages are matched against that map. Nothing blocks, as in Claude Code.
+
+Two setups get less. When OpenClaw runs an agent on its Codex runtime, a plugin can't add to tool results, so there is no file pointer and no reminder, only the primer and the prompt hints. A sandboxed agent can't reach the vault, so it gets nothing.
+
+It needs OpenClaw 2026.12.12 or newer, and `python3` where the Gateway runs. Tested on 2026.12.12 with a real Gateway and a scripted model, by reading what OpenClaw sent to the model: everything in the table, with direct tools and in Code Mode, plus one-shot runs, a Gateway restart, an agent outside the repo, and a vault made in the middle of a session. Not yet verified: a real model, messages from chat apps, the Codex runtime and sandboxed agents. For development, `bash check.sh` drives the adapter with a fake plugin API; that part needs `node`.

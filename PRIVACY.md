@@ -17,7 +17,9 @@ Only in these cases, and each one is something you run or switch on yourself:
 
 ## Your coding agent
 
-The notes are text your agent reads. When Claude Code, Codex or Hermes Agent reads a note, it sends that text to its own model provider like any other file it opens. That is covered by the agent's privacy terms, not by this plugin.
+The notes are text your agent reads. When Claude Code, Codex, Hermes Agent or OpenClaw reads a note, it sends that text to its own model provider like any other file it opens. That is covered by the agent's privacy terms, not by this plugin.
+
+The prompt hints compare your message with the names of your notes, on your machine. OpenClaw asks you to approve this as "conversation access" when you install the plugin. No copy of the message is kept or sent anywhere.
 
 ## Terms
 

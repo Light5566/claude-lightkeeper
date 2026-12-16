@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Self-test for Lightkeeper: scaffolds a throwaway vault against a throwaway
 # git repo, runs every hook with synthetic payloads and checks the CLIs.
-# Needs only python3 and git. Run: bash check.sh
+# Needs only python3 and git, and node for the OpenClaw adapter. Run: bash check.sh
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 export CLAUDE_VAULTS_REGISTRY="$tmp/registry"
 export TMPDIR="$tmp"
 export VAULT_WINDOW_HOURS=6
-unset VAULT_ROOT HERMES_HOME CLAUDE_VAULT_PLUGIN
+unset VAULT_ROOT HERMES_HOME OPENCLAW_STATE_DIR CLAUDE_VAULT_PLUGIN
 fail=0
 ok()   { echo "ok   $1"; }
 bad()  { echo "FAIL $1: ${2:0:160}"; fail=1; }
@@ -285,6 +285,10 @@ PY
 ) || fail=1
 echo "$out"; grep -q "^FAIL" <<<"$out" && fail=1
 
+# Hermes scans every file of the clone at install and blocks it on a line like these (tools/skills_guard.py).
+out=$(git -C "$here" grep -InE --untracked '[.][.]/[.][.]/[.][.]|child_process[.](exec|spawn|fork)|os[.]system|__impor[t]__|~/[.]ssh')
+expect_silent "no line that would block a Hermes install" "" "$out"
+
 # --- Codex adapter: codex/adapter.py driven with Codex-shaped payloads (the schemas are in openai/codex,
 # codex-rs/hooks/schema/generated). Fresh session ids, so the shared per-session state starts empty.
 out=$(cd "$repo" && python3 - "$here" "$repo" <<'PY'
@@ -334,6 +338,111 @@ check("manifest paths start with ./ and exist", all(m[k].startswith("./") and os
 hooks = json.load(open(os.path.join(root, m["hooks"])))["hooks"]
 cmds = [h["command"] for ev in hooks.values() for g in ev for h in g["hooks"]]
 check("every hook command runs the adapter", len(cmds) == 4 and all("codex/adapter.py" in c for c in cmds))
+PY
+) || fail=1
+echo "$out"; grep -q "^FAIL" <<<"$out" && fail=1
+
+# --- OpenClaw adapter: openclaw/index.js driven by a fake plugin api (shapes from openclaw v2026.12.12,
+# src/plugins/hook-types.ts and agent-tool-result-middleware-types.ts). Needs node; skipped without it.
+if command -v node >/dev/null 2>&1; then
+out=$(node --input-type=module - "$here" "$repo" "$other" "$tmp" <<'JS'
+import { cpSync, existsSync, readFileSync } from 'node:fs'
+const [here, repo, other, tmp] = process.argv.slice(2)
+const plugin = (await import(`file://${here}/openclaw/index.js`)).default
+const hooks = {}
+let middleware
+plugin.register({ on: (name, fn) => { hooks[name] = fn }, registerAgentToolResultMiddleware: (fn) => { middleware = fn } })
+const check = (name, cond) => console.log(`${cond ? 'ok   ' : 'FAIL '}openclaw: ${name}`)
+const sid = `openclaw-${process.pid}`
+let runs = 0, calls = 0
+const prompt = (text, { s = sid, dir = repo, runId = `r${++runs}`, ...ctx } = {}) =>
+  hooks.before_prompt_build({ prompt: text, messages: [] }, { sessionId: s, workspaceDir: dir, runId, trigger: 'user', ...ctx })
+const tool = (toolName, args, { s = sid, cwd = repo, id = `call_${++calls}`, ...more } = {}) =>
+  middleware({ toolCallId: id, toolName, args, cwd, result: { content: [{ type: 'text', text: 'body' }], details: { kind: 'text' } }, ...more },
+    { runtime: 'openclaw', sessionId: s })
+const added = (r) => r?.result.content.slice(1).map((b) => b.text).join('\n') ?? ''
+const payment = `${repo}/app/Services/PaymentService.php`
+
+let r = await prompt('please fix the payment flow timeout', { runId: 'same' })
+const primer = r.appendSystemContext
+check('the primer goes in the system prompt', primer.includes('retrieval layer'))
+check('a prompt hint goes before the message', r.prependContext.includes('Payment'))
+check('a retry of the same run says the same', (await prompt('please fix the payment flow timeout', { runId: 'same' })).prependContext === r.prependContext)
+r = await prompt('please fix the payment flow timeout')
+check('next message: the same primer, no second hint', r.appendSystemContext === primer && !r.prependContext)
+
+r = await tool('read', { path: 'app/Services/PaymentService.php' }, { s: `${sid}-r` })
+check('a read carries the note that owns the file', added(r).includes('documented by vault note "Payment"') && added(r).includes('If you change this file'))
+check('the tool result itself is kept', r.result.content[0].text === 'body' && r.result.details.kind === 'text')
+check('no second pointer for the same note', await tool('edit', { path: payment }, { s: `${sid}-r` }) === undefined)
+const patch = '*** Begin Patch\n*** Update File: app/Services/PaymentService.php\n@@\n-a\n+b\n*** Add File: routes/orders.php\n+<?php\n*** End Patch\n'
+r = added(await tool('apply_patch', { input: patch }, { s: `${sid}-p` }))
+check('apply_patch: a pointer for every file', r.includes('"Payment"') && r.includes('still a stub'))
+
+const c = { s: `${sid}-c` }
+check('Code Mode: the nested call is left alone', await tool('read', { path: payment }, { ...c, id: 'tool_call:call_1:read:1', cwd: undefined }) === undefined)
+check("Code Mode: the script's own result carries the pointer", added(await tool('exec', { code: '…' }, c)).includes('"Payment"'))
+check('and only once', await tool('exec', { code: '…' }, c) === undefined)
+
+const home = { s: `${sid}-h`, dir: tmp }
+r = await prompt('hello there, how are you', home)
+check('a workspace no vault covers: nothing', !r.appendSystemContext && !r.prependContext)
+r = added(await tool('read', { path: payment }, { s: home.s, cwd: tmp }))
+check('its first file in a covered checkout brings the primer and the pointer', r.includes('retrieval layer') && r.includes('"Payment"'))
+check('the next message is matched against that map', (await prompt('why is the order stuck in this state', home)).prependContext.includes('Order'))
+await hooks.after_compaction({ messageCount: 3, compactedCount: 9 }, { sessionId: home.s })
+r = (await prompt('carry on with it please', home)).prependContext
+check('after a compaction the notes in play are named', r.includes('compacted') && r.includes('Payment') && r.includes('Order'))
+check('and the pointer may come again', added(await tool('read', { path: payment }, { s: home.s })).includes('"Payment"'))
+
+const e = { s: `${sid}-e` }
+await prompt('hello there, how are you', e)
+check('no reminder before an edit', !(await prompt('hello there, how are you', e)).prependContext)
+await tool('edit', { path: payment }, e)
+check('a memory run does not use the reminder up', !(await prompt('save what matters now', { ...e, trigger: 'memory' })).prependContext)
+r = (await prompt('thanks, and now what', e)).prependContext
+check('after an edit the next message carries the Stop reminder', r.includes('Affected notes: Payment') && r.includes('Act on this now'))
+check('once', !(await prompt('thanks, and now what', e)).prependContext)
+
+await tool('read', { path: payment }, { s: `${sid}-n` })
+await tool('edit', { path: `${tmp}/vault/2 Modules/Payment.md` }, { s: `${sid}-n` })
+const notes = JSON.parse(readFileSync(`${process.env.CLAUDE_VAULTS_REGISTRY}-branches.json`, 'utf8'))
+check("a note edit records the code's checkout, not the vault's", Object.values(notes)[0]['2 Modules/Payment.md'].repo.endsWith('/repo/.git'))
+
+check('a checkout no vault covers: nothing', await tool('read', { path: `${other}/a.php` }, { s: `${sid}-o`, cwd: other }) === undefined)
+check('a failed call: nothing', await tool('read', { path: payment }, { s: `${sid}-x`, isError: true }) === undefined)
+check('a malformed call never throws', await tool('read', null, { s: `${sid}-x` }) === undefined && await middleware({}, {}) === undefined)
+check('a sandboxed run: nothing', await prompt('please fix the payment flow timeout', { s: `${sid}-b`, sandboxed: true }) === undefined)
+
+// OpenClaw runs the plugin from a temporary copy and swaps the installed folder at every Gateway start.
+// The same path finds a vault that `init` made during the session.
+const late = { s: `${sid}-l` }
+process.env.PATH = process.env.PATH.split(':').filter((d) => !existsSync(`${d}/vault`)).join(':')
+plugin.register({ rootDir: `${tmp}/installed`, on: () => {}, registerAgentToolResultMiddleware: () => {} })
+check('scripts missing for a moment: nothing', !(await prompt('hello there, how are you', late)).appendSystemContext)
+cpSync(`${here}/lib`, `${tmp}/installed/lib`, { recursive: true })
+check('the primer comes with the next message, and names the installed folder', (await prompt('hello there, how are you', late)).appendSystemContext.includes('/installed/lib/find.py'))
+JS
+) || fail=1
+echo "$out"; grep -q "^FAIL" <<<"$out" && fail=1
+rm -f "$CLAUDE_VAULTS_REGISTRY-branches.json"
+else echo "skip openclaw: node is not installed"; fi
+out=$(python3 - "$here" "$tmp" <<'PY'
+import json, os, re, subprocess, sys
+root, tmp = sys.argv[1:]
+load = lambda p: json.load(open(os.path.join(root, p)))
+def check(name, cond): print(("ok   " if cond else "FAIL ") + "openclaw: " + name)
+m, pkg, v = load("openclaw.plugin.json"), load("package.json"), load(".claude-plugin/plugin.json")["version"]
+check("manifest and package versions match plugin.json", m["version"] == pkg["version"] == v)
+check("the entry and the skill folders exist", all(os.path.exists(os.path.join(root, p)) for p in pkg["openclaw"]["extensions"] + m["skills"]))
+skill = open(os.path.join(root, "openclaw", "lightkeeper", "SKILL.md")).read()
+words = re.search(r"picks the procedure: (.*)\. With", skill).group(1)
+check("every procedure the skill names is a command file", sorted(re.findall(r"`(\w+)`", words)) == sorted(f[:-3] for f in os.listdir(os.path.join(root, "commands"))))
+link = os.path.join(tmp, "plugin-skill")  # OpenClaw links each skill folder into one of its own
+os.symlink(os.path.join(root, "openclaw", "lightkeeper"), link)
+find = re.search(r"Get its path with \x60(.+?)\x60", skill).group(1).replace("{baseDir}", link)
+got = subprocess.run(["bash", "-c", find], stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+check("the skill finds the plugin folder through a link", os.path.realpath(got) == os.path.realpath(root))
 PY
 ) || fail=1
 echo "$out"; grep -q "^FAIL" <<<"$out" && fail=1
@@ -391,6 +500,9 @@ expect_in "a copied launcher finds the plugin under ~/.hermes/plugins" "Payment 
 mkdir -p "$tmp/home2" "$tmp/codexhome/plugins/cache/claude-lightkeeper/lightkeeper"; ln -s "$here" "$tmp/codexhome/plugins/cache/claude-lightkeeper/lightkeeper/9.9.9"
 out=$(HOME="$tmp/home2" CODEX_HOME="$tmp/codexhome" python3 "$tmp/vault-cli" log --vault "$tmp/vault" Payment 2>&1)
 expect_in "a copied launcher finds the plugin in Codex's plugin cache" "Payment — 2 Modules/Payment.md" "$out"
+mkdir -p "$tmp/home3/.openclaw/git/git-0123456789abcdef"; ln -s "$here" "$tmp/home3/.openclaw/git/git-0123456789abcdef/repo"
+out=$(HOME="$tmp/home3" python3 "$tmp/vault-cli" log --vault "$tmp/vault" Payment 2>&1)
+expect_in "a copied launcher finds the plugin OpenClaw cloned" "Payment — 2 Modules/Payment.md" "$out"
 v=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$here/.claude-plugin/plugin.json")
 grep -q "^version: \"$v\"$" "$here/plugin.yaml" && ok "plugin.yaml version matches plugin.json" || bad "plugin.yaml version matches plugin.json" "$v"
 out=$(cd "$repo" && CLAUDE_VAULT_PLUGIN="$here" python3 "$here/bin/vault" sync --no-fetch 2>&1)

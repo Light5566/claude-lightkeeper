@@ -2,6 +2,17 @@
 
 All notable changes to Lightkeeper, formerly claude-vault. The plugin version lives in `.claude-plugin/plugin.json`.
 
+## 2.12.0 - 2026-12-16
+
+Lightkeeper runs in OpenClaw, its fourth host.
+
+### Added
+- **OpenClaw support.** `openclaw plugins install git:github.com/Light5566/claude-lightkeeper` installs this repo as an OpenClaw plugin. The session primer, the prompt hints, the file pointer (on reads as well as edits), the Stop reminder and the five procedures work there, through a small adapter that runs the same hook scripts. [docs/agents.md](docs/agents.md#openclaw) says where each one arrives and what differs. Tested on OpenClaw 2026.12.12 with a real Gateway and a scripted model; a real model and messages from chat apps are not verified yet.
+- A copied `vault` launcher finds the plugin in OpenClaw's folder, so it works on a machine that has no other host.
+
+### Changed
+- `check.sh` drives the OpenClaw adapter (skipped without `node`) and fails on a line that Hermes Agent's install scan would block.
+
 ## 2.11.3 - 2026-12-07
 
 No change to how the plugin runs. Two measurements of what the map changes, who it is for, and a privacy note.

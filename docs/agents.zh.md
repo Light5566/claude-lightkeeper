@@ -1,4 +1,4 @@
-# 在 Hermes Agent 和 Codex 上使用 Lightkeeper
+# 在 Hermes Agent、Codex 和 OpenClaw 上使用 Lightkeeper
 
 [回到 README](../README.zh.md)
 
@@ -52,3 +52,32 @@ python3 ~/.codex/plugins/cache/claude-lightkeeper/lightkeeper/<version>/bin/vaul
 | Skill | `knowledge-vault`、`vault-sync` 和 `vault-tidy`。五个斜杠命令是 Claude Code 的；在 Codex 里用 `vault` 命令行 |
 
 安装后第一次启动 Codex TUI 时，它会请你审核插件的 hook：四个都要信任。在那里被关掉的 hook 会一直关着，直到你在 `/hooks` 里重新打开。已在 Codex CLI 0.166.0-alpha.6 的 `codex exec` 模式用真实模型测试，覆盖会话引导、带术语表词条的提示词匹配、`apply_patch` 上的文件指引，以及 Stop 的两条路径：笔记已更新时保持安静；否则提醒发回给 agent，由它更新笔记或说明为什么不需要，下一次 Stop 保持安静。交互式 TUI 会话和上下文压缩后的行为尚未验证。开发时，`bash check.sh` 用假的 payload 驱动适配层。
+
+## OpenClaw
+
+这个仓库同时也是一个 [OpenClaw](https://github.com/openclaw/openclaw) 插件（`openclaw.plugin.json`、`package.json`、`openclaw/`）。OpenClaw 直接从 git 安装：
+
+```
+openclaw plugins install git:github.com/Light5566/claude-lightkeeper
+```
+
+它会问两个问题：你是否信任 ClawHub 以外的来源，以及是否允许插件使用它列出的权限，其中包括 conversation access（读取对话）。两个都选 yes。OpenClaw 只有在给了这个权限后，才让插件往提示词里写东西；Lightkeeper 用它在你的机器上把你的消息和笔记名字做比对。在脚本里，用 `--force --accept-capabilities` 回答这两个问题。正在运行的 Gateway 会立刻加载插件。
+
+Gateway 每次启动时，OpenClaw 都会更新已安装的插件，所以上面这行会跟着仓库的 `main` 分支走。想固定在某个版本，就加上它的 tag：`git:github.com/Light5566/claude-lightkeeper@v2.12.0`。
+
+然后在聊天里输入 `/lightkeeper init`，并说明是哪个仓库。其他流程也一样：`/lightkeeper seed`、`/lightkeeper tidy`、`/lightkeeper trace` 和 `/lightkeeper release`。同一台机器上已经用 Claude Code 建过的 vault，不用任何设置就能找到。
+
+| 行为 | 在 OpenClaw 里 |
+|---|---|
+| 会话引导 | 放在系统提示词里，每条消息都是同样的文字，所以上下文压缩删不掉它 |
+| 提示词匹配 | 放在触发它的那条消息前面 |
+| 文件指引 | 跟着 `read`、`write`、`edit` 和 `apply_patch` 的结果一起送达，每篇笔记第一次出现时提示。在 Code Mode 里，模型通过脚本干活，指引会跟着脚本的结果送达 |
+| Stop 提醒 | 跟着你的下一条消息，而不是在 agent 停下之前：agent 一旦改过文件，OpenClaw 就不理会插件「再来一轮」的请求。一次性运行（`openclaw agent exec`）没有下一条消息，所以没有提醒 |
+| 上下文压缩之后 | 跟着你的下一条消息给一段简短提醒，点名这个会话用过的笔记 |
+| Skill | `knowledge-vault`、`vault-sync`、`vault-tidy`，以及包含五个流程的 `lightkeeper` |
+
+OpenClaw 的 agent 常常在它自己的文件夹里工作，而不是在你的仓库里。地图照样找得到，靠的是 agent 碰到的文件：被覆盖的仓库里的第一个文件会带上会话引导，之后的消息就和那张地图匹配。和 Claude Code 一样，什么都不会被拦截。
+
+有两种情况得到的会少一些。OpenClaw 用它的 Codex 运行时跑 agent 时，插件不能往工具结果里加内容，所以没有文件指引和提醒，只有会话引导和提示词匹配。沙箱里的 agent 碰不到 vault，所以什么都没有。
+
+要求 OpenClaw 2026.12.12 或更新，并且 Gateway 所在的机器上有 `python3`。已在 2026.12.12 上用真实的 Gateway 和一个按脚本回答的模型测试，方法是读取 OpenClaw 实际发给模型的内容：覆盖上表的全部行为（直接调用工具和 Code Mode），以及一次性运行、Gateway 重启、在仓库外工作的 agent、会话中途新建的 vault。尚未验证：真实模型、来自聊天软件的消息、Codex 运行时和沙箱里的 agent。开发时，`bash check.sh` 用假的插件 API 驱动适配层，这一部分需要 `node`。

@@ -17,9 +17,9 @@
     vault init --forget                    stop using a vault here (the folder stays)
 
 Finds the installed plugin through ~/.claude/plugins/installed_plugins.json
-(Claude Code), ~/.hermes/plugins (Hermes Agent) or ~/.codex/plugins/cache
-(Codex) so the path survives plugin updates. CLAUDE_VAULT_PLUGIN overrides it (a dev
-checkout). Every subcommand accepts --vault PATH; otherwise the vault covering
+(Claude Code), ~/.hermes/plugins (Hermes Agent), ~/.codex/plugins/cache (Codex)
+or ~/.openclaw/git (OpenClaw) so the path survives plugin updates.
+CLAUDE_VAULT_PLUGIN overrides it (a dev checkout). Every subcommand accepts --vault PATH; otherwise the vault covering
 the current directory is used.
 """
 import json
@@ -65,6 +65,9 @@ def plugin_root():
     found = sorted(codex.glob("*/lightkeeper/*/lib/vaultlib.py"), key=lambda p: p.stat().st_mtime)
     if found:  # Codex keeps one folder per installed version; the newest is in use
         return found[-1].parents[1]
+    openclaw = Path(os.environ.get("OPENCLAW_STATE_DIR") or Path.home() / ".openclaw") / "git"
+    for p in sorted(openclaw.glob("*/repo/lib/vaultlib.py")):  # `openclaw plugins install git:...` clones the repo here
+        return p.parents[1]
     return None
 
 
@@ -82,6 +85,7 @@ def main(argv):
                  "Hermes Agent: hermes plugins install Light5566/claude-lightkeeper. "
                  "Codex: codex plugin marketplace add Light5566/claude-lightkeeper then "
                  "codex plugin add lightkeeper@claude-lightkeeper. "
+                 "OpenClaw: openclaw plugins install git:github.com/Light5566/claude-lightkeeper. "
                  "Or set CLAUDE_VAULT_PLUGIN to a checkout.")
     script = root / "lib" / CMDS[cmd]
     if not script.is_file():
