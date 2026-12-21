@@ -4,6 +4,8 @@
 
 **A knowledge map of your codebase that your coding agent reads before it edits and updates before it stops.** For Claude Code, Hermes Agent, Codex and OpenClaw.
 
+On your phone? [Browse a real map](https://light5566.github.io/claude-lightkeeper/) now, and install it when you're back at a laptop.
+
 [English](README.md) · [中文](README.zh.md) · [Live gallery](https://light5566.github.io/claude-lightkeeper/) (interactive maps of Excalidraw, Mastodon, Gitea, Paperless-ngx and BookStack) · [Changelog](CHANGELOG.md)
 
 ![Claude Code beside Obsidian: Claude checks the map before changing code, then updates the note that owns the file it edited](https://light5566.github.io/claude-lightkeeper/assets/demo-v3.gif)
@@ -18,7 +20,11 @@ A coding agent rediscovers your codebase every session, and a long session loses
 /lightkeeper:init
 ```
 
-Three lines in Claude Code, the third from inside your project. It makes a map for the repo you are in, then offers to write the first notes from your code. Nothing is written into your repo: the map lives in `~/vaults/<name>`. Using [Hermes Agent, Codex or OpenClaw](docs/agents.md)? Their install lines are there.
+> **Needs:** Claude Code, git, and Python 3.9+ as `python3`. Tested on macOS and Linux; on Windows, use WSL.
+>
+> Run the third line from inside your project. It shows what it will create and asks once. The map goes in `~/vaults/<name>`, and nothing is written into your repo. Then `/lightkeeper:seed` proposes the first notes from your code and writes them once you approve.
+
+Using [Hermes Agent, Codex or OpenClaw](docs/agents.md)? Their install lines are there.
 
 Lightkeeper is a Claude Code plugin, and runs as a Hermes Agent, a Codex and an OpenClaw plugin too. It keeps an Obsidian-compatible markdown map of how your system works (modules, flows, integrations, platform traps, decisions, releases, the words it uses in its own way) *outside* the code repo, and wires five behaviours into the agent so the map stays true:
 
@@ -27,6 +33,8 @@ Lightkeeper is a Claude Code plugin, and runs as a Hermes Agent, a Codex and an 
 - a **file pointer** at the note that owns a file, the first time the agent reads or edits it,
 - a **Stop reminder** that names the exact notes the session's changed files belong to when the map didn't move,
 - **maintenance signals** that say which notes have grown too long, gone stale while their code moved, or claim files that no longer exist.
+
+The map is a folder of markdown notes, called a *vault* (Obsidian's word). The `vault` command manages it.
 
 It is the [LLM-wiki pattern](https://www.noze.it/en/insights/llm-wiki/) applied to a codebase, kept honest by hooks. Ten months of daily use across three production codebases: 464 notes, 4,500 reasoned links.
 
@@ -118,7 +126,7 @@ The cost: a map update is a separate commit in a separate repo, so git cannot co
 That's it. Three things worth knowing:
 
 - **See the map:** open the vault folder in Obsidian (*Open folder as vault*), or run `vault export --html map.html` for a single page you can open in a browser.
-- **Check it works:** `vault doctor` checks the setup on one screen and prints a fix beside each problem. If you install the plugin and never create a map, the first session in a repo tells you once.
+- **Check it works:** `vault doctor`. If your shell says `vault: command not found`, add `~/.local/bin` to your PATH: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc` (or `~/.bashrc` if you use bash), then open a new terminal.
 - **Turn it off:** `vault init --forget` stops using the vault in this project and removes the git hooks it installed. The vault folder stays where it is.
 
 Working on a project that already has a vault? Clone and register it in one step:
