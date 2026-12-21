@@ -2,6 +2,11 @@
 
 All notable changes to Lightkeeper, formerly claude-vault. The plugin version lives in `.claude-plugin/plugin.json`.
 
+## Unreleased
+
+### Changed
+- Both READMEs' install section now gives the one-line install for Hermes Agent, Codex and OpenClaw, and how to set the plugin up for a team with `--scope project`.
+
 ## 2.12.0 - 2026-12-16
 
 Lightkeeper runs in OpenClaw, its fourth host.

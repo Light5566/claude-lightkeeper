@@ -88,7 +88,13 @@ Payment  (module/shipped/full, updated 2026-10-02)
 
 ## 从零安装
 
-**需要：** [Claude Code](https://code.claude.com)、git、PATH 里有 Python 3.9 或更新版本（macOS 和大多数 Linux 自带）。Obsidian 可选：[obsidian.md/download](https://obsidian.md/download) 或 `brew install --cask obsidian`。
+**需要：** [Claude Code](https://code.claude.com)（或下面的 Hermes Agent、Codex、OpenClaw）、git、PATH 里有 Python 3.9 或更新版本（macOS 和大多数 Linux 自带）。Obsidian 可选：[obsidian.md/download](https://obsidian.md/download) 或 `brew install --cask obsidian`。
+
+**用的是 Hermes Agent、Codex 或 OpenClaw？** 下面的步骤是给 Claude Code 的。换成你那边的安装命令，再按 [docs/agents.zh.md](docs/agents.zh.md) 里对应的说明建地图：
+
+- Hermes Agent：`hermes plugins install Light5566/claude-lightkeeper`，然后 `hermes plugins enable lightkeeper`
+- Codex：`codex plugin marketplace add Light5566/claude-lightkeeper`，然后 `codex plugin add lightkeeper@claude-lightkeeper`
+- OpenClaw：`openclaw plugins install git:github.com/Light5566/claude-lightkeeper`，它问的两个问题都答 yes
 
 1. **在 Claude Code 里安装插件：**
 
@@ -120,6 +126,15 @@ Payment  (module/shipped/full, updated 2026-10-02)
 - **看地图：** 在 Obsidian 里打开 vault 文件夹（*Open folder as vault*），或运行 `vault export --html map.html` 生成一个能在浏览器里打开的单页。
 - **检查是否正常：** `vault doctor` 在一屏里检查整个设置，每个问题旁边都给出修法。装了插件却没建地图时，在仓库里的第一个会话会提醒你一次。
 - **关掉它：** `vault init --forget` 让这个项目不再使用该 vault，并移除它装的 git 钩子。vault 文件夹原样保留。
+
+**给团队装？** 在代码仓库里给这两行都加上 `--scope project` 跑一次，再提交 `.claude/settings.json`：
+
+```
+claude plugin marketplace add Light5566/claude-lightkeeper --scope project
+claude plugin install lightkeeper@claude-lightkeeper --scope project
+```
+
+这个文件只替仓库记下这个插件，不会替谁安装：每个队友在自己的克隆里把这两行跑一次。想让大家停在同一个版本，就给第一行加上 tag，例如 `Light5566/claude-lightkeeper#v2.12.0`。
 
 项目已经有 vault？一步克隆并登记：
 

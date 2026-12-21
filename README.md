@@ -88,7 +88,13 @@ The cost: a map update is a separate commit in a separate repo, so git cannot co
 
 ## Install, from zero
 
-**You need:** [Claude Code](https://code.claude.com), git, and Python 3.9 or newer on your PATH (macOS and most Linux distributions ship it). Obsidian is optional: get it at [obsidian.md/download](https://obsidian.md/download) or `brew install --cask obsidian`.
+**You need:** [Claude Code](https://code.claude.com) (or Hermes Agent, Codex or OpenClaw, below), git, and Python 3.9 or newer on your PATH (macOS and most Linux distributions ship it). Obsidian is optional: get it at [obsidian.md/download](https://obsidian.md/download) or `brew install --cask obsidian`.
+
+**On Hermes Agent, Codex or OpenClaw?** The steps below are for Claude Code. Install with your host's command instead, then create the map as [docs/agents.md](docs/agents.md) shows for that host:
+
+- Hermes Agent: `hermes plugins install Light5566/claude-lightkeeper`, then `hermes plugins enable lightkeeper`
+- Codex: `codex plugin marketplace add Light5566/claude-lightkeeper`, then `codex plugin add lightkeeper@claude-lightkeeper`
+- OpenClaw: `openclaw plugins install git:github.com/Light5566/claude-lightkeeper`, and say yes to its two questions
 
 1. **Install the plugin** inside Claude Code:
 
@@ -120,6 +126,15 @@ That's it. Three things worth knowing:
 - **See the map:** open the vault folder in Obsidian (*Open folder as vault*), or run `vault export --html map.html` for a single page you can open in a browser.
 - **Check it works:** `vault doctor` checks the setup on one screen and prints a fix beside each problem. If you install the plugin and never create a map, the first session in a repo tells you once.
 - **Turn it off:** `vault init --forget` stops using the vault in this project and removes the git hooks it installed. The vault folder stays where it is.
+
+**Setting it up for a team?** Run both install lines from the code repo with `--scope project`, then commit `.claude/settings.json`:
+
+```
+claude plugin marketplace add Light5566/claude-lightkeeper --scope project
+claude plugin install lightkeeper@claude-lightkeeper --scope project
+```
+
+The file records the plugin for the repo but installs nothing: each teammate runs the same two lines once in their clone. To keep everyone on one release, pin the first line to a tag, for example `Light5566/claude-lightkeeper#v2.12.0`.
 
 Working on a project that already has a vault? Clone and register it in one step:
 
