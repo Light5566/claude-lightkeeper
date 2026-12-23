@@ -63,7 +63,7 @@ openclaw plugins install git:github.com/Light5566/claude-lightkeeper
 
 It asks two questions: whether you trust a source outside ClawHub, and whether the plugin may have what it lists, conversation access among it. Say yes to both. OpenClaw lets a plugin write to the prompt only together with that access, and Lightkeeper uses it to compare your message with note names, on your machine. In a script, `--force --accept-capabilities` answers both. A running Gateway picks the plugin up at once.
 
-OpenClaw updates its plugins every time the Gateway starts, so this line follows the repo's `main` branch. To stay on one version, add its tag: `git:github.com/Light5566/claude-lightkeeper@v2.12.0`.
+OpenClaw updates its plugins every time the Gateway starts, so this line follows the repo's `main` branch. To stay on one version, add its tag: `git:github.com/Light5566/claude-lightkeeper@v2.12.1`.
 
 Then type `/lightkeeper init` in a chat and name the repo you mean. The other procedures work the same way: `/lightkeeper seed`, `/lightkeeper tidy`, `/lightkeeper trace` and `/lightkeeper release`. A vault you already made with Claude Code on the same machine is found without any setup.
 
