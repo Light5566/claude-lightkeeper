@@ -63,7 +63,7 @@ openclaw plugins install git:github.com/Light5566/claude-lightkeeper
 
 它会问两个问题：你是否信任 ClawHub 以外的来源，以及是否允许插件使用它列出的权限，其中包括 conversation access（读取对话）。两个都选 yes。OpenClaw 只有在给了这个权限后，才让插件往提示词里写东西；Lightkeeper 用它在你的机器上把你的消息和笔记名字做比对。在脚本里，用 `--force --accept-capabilities` 回答这两个问题。正在运行的 Gateway 会立刻加载插件。
 
-Gateway 每次启动时，OpenClaw 都会更新已安装的插件，所以上面这行会跟着仓库的 `main` 分支走。想固定在某个版本，就加上它的 tag：`git:github.com/Light5566/claude-lightkeeper@v2.12.0`。
+Gateway 每次启动时，OpenClaw 都会更新已安装的插件，所以上面这行会跟着仓库的 `main` 分支走。想固定在某个版本，就加上它的 tag：`git:github.com/Light5566/claude-lightkeeper@v2.12.1`。
 
 然后在聊天里输入 `/lightkeeper init`，并说明是哪个仓库。其他流程也一样：`/lightkeeper seed`、`/lightkeeper tidy`、`/lightkeeper trace` 和 `/lightkeeper release`。同一台机器上已经用 Claude Code 建过的 vault，不用任何设置就能找到。
 

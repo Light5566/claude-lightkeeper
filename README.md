@@ -142,7 +142,7 @@ claude plugin marketplace add Light5566/claude-lightkeeper --scope project
 claude plugin install lightkeeper@claude-lightkeeper --scope project
 ```
 
-The file records the plugin for the repo but installs nothing: each teammate runs the same two lines once in their clone. To keep everyone on one release, pin the first line to a tag, for example `Light5566/claude-lightkeeper#v2.12.0`.
+The file records the plugin for the repo but installs nothing: each teammate runs the same two lines once in their clone. To keep everyone on one release, pin the first line to a tag, for example `Light5566/claude-lightkeeper#v2.12.1`.
 
 Working on a project that already has a vault? Clone and register it in one step:
 

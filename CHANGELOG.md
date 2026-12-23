@@ -2,10 +2,15 @@
 
 All notable changes to Lightkeeper, formerly claude-vault. The plugin version lives in `.claude-plugin/plugin.json`.
 
-## Unreleased
+## 2.12.1 - 2026-12-23
+
+No change to how the plugin runs. A clearer first install in both READMEs.
 
 ### Changed
 - Both READMEs' install section now gives the one-line install for Hermes Agent, Codex and OpenClaw, and how to set the plugin up for a team with `--scope project`.
+- The English README says what the plugin needs (Claude Code, git, Python 3.9+ as `python3`; macOS and Linux, WSL on Windows) and what `/lightkeeper:init` does, right under the install lines.
+- The English README says what a *vault* is before using the word, links phone readers to the live gallery, and gives the PATH fix for `vault: command not found` beside `vault doctor`.
+- The Chinese README's headline now says the hooks remind the agent to update the map, not that it must.
 
 ## 2.12.0 - 2026-12-16
 

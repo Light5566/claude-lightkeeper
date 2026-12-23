@@ -134,7 +134,7 @@ claude plugin marketplace add Light5566/claude-lightkeeper --scope project
 claude plugin install lightkeeper@claude-lightkeeper --scope project
 ```
 
-这个文件只替仓库记下这个插件，不会替谁安装：每个队友在自己的克隆里把这两行跑一次。想让大家停在同一个版本，就给第一行加上 tag，例如 `Light5566/claude-lightkeeper#v2.12.0`。
+这个文件只替仓库记下这个插件，不会替谁安装：每个队友在自己的克隆里把这两行跑一次。想让大家停在同一个版本，就给第一行加上 tag，例如 `Light5566/claude-lightkeeper#v2.12.1`。
 
 项目已经有 vault？一步克隆并登记：
 
