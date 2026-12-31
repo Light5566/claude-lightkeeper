@@ -2,6 +2,20 @@
 
 All notable changes to Lightkeeper, formerly claude-vault. The plugin version lives in `.claude-plugin/plugin.json`.
 
+## 2.13.0 - 2026-12-31
+
+The Stop reminder checks note by note. Before, one change anywhere in the vault silenced it for every module.
+
+### Fixed
+- **The Stop reminder names the notes that still owe an update.** A changed file now counts as covered only when a note that owns it moved: the note has an uncommitted change, or a commit inside the window (`stop_window_hours`, six by default). Before, any uncommitted file or any commit in the vault inside the window silenced the reminder for every module, so updating one note covered the code of all the others. When some notes moved and others did not, the reminder says the vault is only partly updated and names the rest, the first time each of them comes up in a session. While no note has moved at all it speaks at every stop, as before.
+- Files under `_meta/` no longer count as the vault moving. `vault check --write` regenerates them, and one left uncommitted kept the reminder silent for as long as it stayed that way.
+
+### Changed
+- **The agent is asked again when a later change adds a note.** The reminder went back to the agent once per session, and later ones reached only you. Now each note is put to the agent once per session, so a second module changed later in the same session is asked about too, and the same list is never sent twice. So the reminder can reach the agent more than once in a session, at most once per note.
+- Changed files that match no note are counted only while no note moved at all, as before: nothing says which note should have covered them.
+
+What it still cannot see: whether the note describes the change. It sees that the note moved inside the window, before or after the code.
+
 ## 2.12.1 - 2026-12-23
 
 No change to how the plugin runs. A clearer first install in both READMEs.

@@ -97,7 +97,7 @@ def transform_tool_result(tool_name=None, args=None, result=None, **kw):
 
 def pre_verify(session_id=None, attempt=0, **kw):
     if attempt:
-        return None  # one nudge per answer; across turns, the vault moving is the loop breaker
+        return None  # one nudge per answer; across turns, the owning notes moving is the loop breaker
     out = _hook("stop_reminder", {"session_id": session_id or "unknown"})
     msg = (out.get("hookSpecificOutput") or {}).get("additionalContext") or out.get("systemMessage")
     return {"action": "continue", "message": msg} if msg else None

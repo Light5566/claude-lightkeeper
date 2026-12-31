@@ -26,6 +26,7 @@
 
 - `repos` is what the hooks route on: a checkout matches by `remote` substring (any URL form) or by `path`; `root` scopes a monorepo sub-app. Longest match wins. The key is the value of the `repo:` frontmatter field.
 - `watched` are the directories the Stop reminder watches. `vault init` detects them from the layout.
+- `stop_window_hours` is how far back the Stop reminder looks, in the code and in the vault. A changed file is covered when a note that owns it has an uncommitted change or a commit inside the window; the reminder names the notes of the files that are not.
 - `generic_dirs` extends the built-in list of container directories a note may never own wholesale.
 - `tidy` sets the attention thresholds.
 - `_meta/local.md`, if present, holds this vault's own rules (branch names, changelog format, data-privacy wording). Every skill reads it.

@@ -9,9 +9,10 @@ uses, and changes only what Codex's hook contract does differently:
     the pointer an Edit of that file would get, before the patch lands.
   * Stop: Codex's Stop output has no additionalContext. The reminder the
     agent should act on goes back as {"decision": "block", "reason": ...},
-    which Codex feeds to the agent as its next prompt. The reminder itself
-    is sent at most once per session and never while stop_hook_active is
-    set, so it can't loop; the user sees the same text as a systemMessage.
+    which Codex feeds to the agent as its next prompt. The hook puts each
+    note to the agent at most once per session and nothing while
+    stop_hook_active is set, so it can't loop; the user sees the same text
+    as a systemMessage.
   * SessionStart and UserPromptSubmit: unchanged.
 
 Prints at most one JSON object and always exits 0. Python 3.9, stdlib only.

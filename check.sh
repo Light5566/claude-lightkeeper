@@ -447,8 +447,27 @@ PY
 ) || fail=1
 echo "$out"; grep -q "^FAIL" <<<"$out" && fail=1
 
+# --- the end check goes file by file: a changed file is covered only when a note that owns it moved
+echo "<?php" > "$repo/app/Unowned.php"
+out=$(hook stop_reminder cwd=$repo session_id=$sid-n)
+expect_in "the agent is asked about a note the first time" "Affected notes: Payment\..*Act on this now" "$out"
+expect_in "a file no note owns is counted while no note moved" "1 changed file(s) match no note" "$out"
+out=$(hook stop_reminder cwd=$repo session_id=$sid-n)
+grep -q "Act on this now" <<<"$out" && bad "the same notes are not put to the agent twice" "$out" || ok "the same notes are not put to the agent twice"
+echo "<?php" > "$repo/routes/orders.php"
+expect_in "a later change that adds a note asks again, the new note first" "Affected notes: Order, Payment\..*Act on this now" "$(hook stop_reminder cwd=$repo session_id=$sid-n)"
+echo "- A gotcha." >> "$tmp/vault/2 Modules/Order.md"
+out=$(hook stop_reminder cwd=$repo session_id=$sid-n1)
+expect_in "another note's uncommitted change does not cover this one" "only partly updated.*Affected notes: Payment\..*Act on this now" "$out"
+grep -q "match no note" <<<"$out" && bad "unowned files are left out once a note moved" "$out" || ok "unowned files are left out once a note moved"
+expect_silent "once part of the vault moved, the rest is named once" "" "$(hook stop_reminder cwd=$repo session_id=$sid-n1)"
+expect_in "the user-only reminder still names it" "only partly updated.*Affected notes: Payment\." "$(VAULT_STOP_NUDGE=quiet hook stop_reminder cwd=$repo session_id=$sid-n1)"
+git -C "$tmp/vault" commit -q -m "Order: a gotcha" -- "2 Modules/Order.md" >/dev/null 2>&1
+expect_in "nor does another note's commit" "only partly updated.*Affected notes: Payment\." "$(hook stop_reminder cwd=$repo session_id=$sid-n2)"
+git -C "$tmp/vault" reset -q --soft HEAD~1; git -C "$tmp/vault" checkout -q HEAD -- "2 Modules/Order.md"; rm "$repo/routes/orders.php"
 echo "- Another gotcha." >> "$tmp/vault/2 Modules/Payment.md"
-expect_silent "stop reminder quiet when the vault is dirty" "" "$(hook stop_reminder cwd=$repo session_id=$sid-s2)"
+expect_silent "stop reminder quiet once the owning note moved" "" "$(hook stop_reminder cwd=$repo session_id=$sid-s2)"
+rm "$repo/app/Unowned.php"
 out=$(python3 "$here/lib/status.py" --vault "$tmp/vault" --session=$sid 2>&1)
 expect_in "session report counts the prompt hints" "prompt hints .* with a message" "$out"
 expect_in "session report counts the compactions" "after a compaction" "$out"

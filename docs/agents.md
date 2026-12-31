@@ -48,7 +48,7 @@ python3 ~/.codex/plugins/cache/claude-lightkeeper/lightkeeper/<version>/bin/vaul
 | Session primer | as in Claude Code, including the short reminder after a compaction |
 | Prompt hints | as in Claude Code |
 | File pointer | for every file an `apply_patch` adds, updates, deletes or moves. The agent reads it with the patch's result, so it learns the owning note just after the edit, as in Hermes. Codex reads files through the shell, so there is no read pointer: what names notes before any edit is the prompt hint and the primer |
-| Stop reminder | shown to you, and once per session sent back to the agent as its next prompt: Codex's Stop hook has no context channel, so the adapter uses `decision: block` with the reminder as the reason |
+| Stop reminder | shown to you, and sent back to the agent as its next prompt, once for each note it names: Codex's Stop hook has no context channel, so the adapter uses `decision: block` with the reminder as the reason |
 | Skills | `knowledge-vault`, `vault-sync` and `vault-tidy`. The five slash commands are Claude Code's; in Codex, use the `vault` CLI |
 
 The first time the Codex TUI starts after the install, it asks you to review the plugin's hooks: trust all four. A hook switched off there stays off until you switch it back on in `/hooks`. Tested with a real model on Codex CLI 0.166.0-alpha.6 in `codex exec` mode, covering the session primer, prompt hints with a glossary term, the file pointer on `apply_patch`, and both Stop paths: quiet once the note is updated; otherwise the reminder goes back to the agent, which updates the note or says why not, and the next Stop stays quiet. Not yet verified: interactive TUI sessions and turns after a context compaction. For development, `bash check.sh` drives the adapter with fake payloads.
@@ -63,7 +63,7 @@ openclaw plugins install git:github.com/Light5566/claude-lightkeeper
 
 It asks two questions: whether you trust a source outside ClawHub, and whether the plugin may have what it lists, conversation access among it. Say yes to both. OpenClaw lets a plugin write to the prompt only together with that access, and Lightkeeper uses it to compare your message with note names, on your machine. In a script, `--force --accept-capabilities` answers both. A running Gateway picks the plugin up at once.
 
-OpenClaw updates its plugins every time the Gateway starts, so this line follows the repo's `main` branch. To stay on one version, add its tag: `git:github.com/Light5566/claude-lightkeeper@v2.12.1`.
+OpenClaw updates its plugins every time the Gateway starts, so this line follows the repo's `main` branch. To stay on one version, add its tag: `git:github.com/Light5566/claude-lightkeeper@v2.13.0`.
 
 Then type `/lightkeeper init` in a chat and name the repo you mean. The other procedures work the same way: `/lightkeeper seed`, `/lightkeeper tidy`, `/lightkeeper trace` and `/lightkeeper release`. A vault you already made with Claude Code on the same machine is found without any setup.
 

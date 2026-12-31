@@ -25,7 +25,7 @@ Lightkeeper 是一个 Claude Code 插件，也能作为 Hermes Agent、Codex 和
 - **会话引导**：告诉 agent 地图在哪、怎么查；
 - **提示词匹配**：你刚问的问题涉及哪些笔记，立刻列出来；
 - **文件指引**：agent 第一次读或改某个文件时，指向拥有这个文件的笔记；
-- **Stop 提醒**：代码改了但地图没动时，点名这次改动属于哪些笔记；
+- **Stop 提醒**：代码改了、拥有这些文件的笔记却没动时，点名是哪些笔记；
 - **维护信号**：哪些笔记太长了、代码变了笔记却没变、引用的文件已经不存在。
 
 这是 [LLM-wiki 模式](https://www.noze.it/en/insights/llm-wiki/)在代码库上的应用，再用 hook 强制执行。三个生产系统、十个月的日常使用：464 篇笔记，4500 条带理由的连接。
@@ -134,7 +134,7 @@ claude plugin marketplace add Light5566/claude-lightkeeper --scope project
 claude plugin install lightkeeper@claude-lightkeeper --scope project
 ```
 
-这个文件只替仓库记下这个插件，不会替谁安装：每个队友在自己的克隆里把这两行跑一次。想让大家停在同一个版本，就给第一行加上 tag，例如 `Light5566/claude-lightkeeper#v2.12.1`。
+这个文件只替仓库记下这个插件，不会替谁安装：每个队友在自己的克隆里把这两行跑一次。想让大家停在同一个版本，就给第一行加上 tag，例如 `Light5566/claude-lightkeeper#v2.13.0`。
 
 项目已经有 vault？一步克隆并登记：
 

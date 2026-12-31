@@ -5,8 +5,8 @@
 .trash/
 
 # Generated search index and status cache (vault check --write). Keep them
-# ignored: the Stop reminder goes quiet while the vault is dirty, and a tracked
-# auto-rebuilt index would keep it dirty forever.
+# ignored: they are rebuilt whenever a note changes, so tracked copies would
+# be in every commit and conflict between machines.
 _meta/index.json
 _meta/status.json
 __pycache__/

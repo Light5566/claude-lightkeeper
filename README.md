@@ -31,7 +31,7 @@ Lightkeeper is a Claude Code plugin, and runs as a Hermes Agent, a Codex and an 
 - a **session primer** that tells the agent the map exists and how to query it,
 - **prompt hints** that surface the notes relevant to what you just asked,
 - a **file pointer** at the note that owns a file, the first time the agent reads or edits it,
-- a **Stop reminder** that names the exact notes the session's changed files belong to when the map didn't move,
+- a **Stop reminder** that names the notes whose files the session changed, when those notes didn't move,
 - **maintenance signals** that say which notes have grown too long, gone stale while their code moved, or claim files that no longer exist.
 
 The map is a folder of markdown notes, called a *vault* (Obsidian's word). The `vault` command manages it.
@@ -142,7 +142,7 @@ claude plugin marketplace add Light5566/claude-lightkeeper --scope project
 claude plugin install lightkeeper@claude-lightkeeper --scope project
 ```
 
-The file records the plugin for the repo but installs nothing: each teammate runs the same two lines once in their clone. To keep everyone on one release, pin the first line to a tag, for example `Light5566/claude-lightkeeper#v2.12.1`.
+The file records the plugin for the repo but installs nothing: each teammate runs the same two lines once in their clone. To keep everyone on one release, pin the first line to a tag, for example `Light5566/claude-lightkeeper#v2.13.0`.
 
 Working on a project that already has a vault? Clone and register it in one step:
 

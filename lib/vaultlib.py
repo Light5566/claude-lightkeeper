@@ -12,8 +12,8 @@ matched against the project's git remote or path) and loads its config into
 the module globals below.
 
 The index (_meta/index.json) is a generated artifact and is gitignored on
-purpose: the Stop hook goes quiet when the vault working tree is dirty, and a
-tracked auto-rebuilt index would keep it dirty forever.
+purpose: it is rebuilt whenever a note changes, so a tracked copy would be in
+every commit and conflict between machines.
 """
 import datetime
 import json

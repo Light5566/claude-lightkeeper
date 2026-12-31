@@ -26,6 +26,7 @@ vault 里的 `_meta/vault.json`：
 
 - `repos` 是 hook 的路由依据：一个 checkout 按 `remote` 子串（任意 URL 形式）或 `path` 匹配；`root` 用来圈定 monorepo 里的子应用。最长匹配胜出。键名就是 frontmatter 里 `repo:` 的取值。
 - `watched` 是 Stop 提醒监视的目录。`vault init` 会按项目布局自动检测。
+- `stop_window_hours` 是 Stop 提醒往回看多久，代码和 vault 都按它算。改过的文件，只要拥有它的笔记有未提交的改动、或在这段时间内提交过，就算已处理；提醒只点名其余文件的笔记。
 - `generic_dirs` 在内置的容器目录列表之外追加：这些目录不允许被某篇笔记整个认领。
 - `tidy` 是维护信号的阈值。
 - `_meta/local.md` 若存在，就是这个 vault 自己的规则（分支名、changelog 格式、数据隐私写法）。每个 skill 都会读它。
